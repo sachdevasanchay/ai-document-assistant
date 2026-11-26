@@ -1,6 +1,3 @@
-from text_chunker import split_text_into_chunks
-from pdf_extractor import extract_pdf_text
-from ai_service import generate_answer
 import re
 import math
 
@@ -143,7 +140,6 @@ def search_similar_chunks(
 
     results.sort(key=lambda r: r["similarity"], reverse=True)
 
-    # Debug: see what the retriever finds
     for r in results[:top_k]:
         print(
             f"[retrieval] page={r['page']} hybrid={r['similarity']:.3f} "
@@ -151,30 +147,3 @@ def search_similar_chunks(
         )
 
     return results[:top_k]
-
-
-if __name__ == "__main__":
-    # Imported here only for local testing
-    from text_chunker import split_text_into_chunks
-    from pdf_extractor import extract_pdf_text
-    from ai_service import generate_answer
-
-    pages = extract_pdf_text("sample.pdf")
-
-    if pages:
-        chunks = split_text_into_chunks(pages)
-        print("Chunks:", len(chunks))
-        embeddings = create_embeddings(chunks)
-
-        question = "Summarize this document"
-        results = search_similar_chunks(question, chunks, embeddings, top_k=5)
-
-        for index, result in enumerate(results, start=1):
-            print(f"\nResult {index} | Page {result['page']} | "
-                  f"score {result['similarity']:.3f}")
-            print(result["text"][:200])
-
-        print("\n===== AI ANSWER =====")
-        print(generate_answer(question, results))
-    else:
-        print("No readable text found.")

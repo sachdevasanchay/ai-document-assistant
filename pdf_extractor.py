@@ -1,8 +1,7 @@
 import shutil
 from io import BytesIO
 
-from pypdf import PdfReader
-import fitz
+import fitz  # PyMuPDF
 import pytesseract
 from PIL import Image
 
@@ -50,7 +49,7 @@ def extract_pdf_text(file_path):
 
         except Exception as error:
             print(f"Page {page_number} failed:", error)
-            continue  # skip bad page, keep the rest
+            continue
 
     doc.close()
     return pages or None
