@@ -43,7 +43,7 @@ frontend_url = os.getenv("FRONTEND_URL", "")
 
 allowed_origins = [
     "http://localhost:5173",
-    "https://ai-documents-assistant.netlify.app/"
+    "https://ai-documents-assistant.netlify.app"
 ]
 
 if frontend_url:
