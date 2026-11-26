@@ -150,6 +150,22 @@ def delete_conversation(document_name, conversation_name):
         "name": conversation_name
     })
 
+def get_conversations(document_name):
+    conversations = conversations_collection.find({
+        "document_name": document_name
+    }).sort("updated_at", -1)
+
+    return [
+        {
+            "id": str(conversation["_id"]),
+            "document_name": conversation["document_name"],
+            "conversation_name": conversation["name"],
+            "messages": conversation.get("messages", []),
+            "updated_at": conversation["updated_at"].isoformat()
+            if conversation.get("updated_at") else None
+        }
+        for conversation in conversations
+    ]
 
 if __name__ == "__main__":
 

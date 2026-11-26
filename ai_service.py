@@ -1,4 +1,3 @@
-
 import os
 from google import genai
 from dotenv import load_dotenv
@@ -12,6 +11,10 @@ if not api_key:
 
 client = genai.Client(api_key=api_key)
 
+# Set GEMINI_MODEL in your .env / Render environment to a model
+# that exists in your Google AI Studio.
+MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-2.5-flash")
+
 
 def generate_answer(question, search_results):
 
@@ -19,33 +22,22 @@ def generate_answer(question, search_results):
         return "I could not find relevant information in the PDF."
 
     context = ""
-
     for result in search_results:
-        context += f"""
-[Page {result['page']}]
-{result['text']}
-"""
+        context += f"\n[Page {result['page']}]\n{result['text']}\n"
 
     prompt = f"""
 You are a helpful AI document assistant.
 
-Your task is to answer the user's question using ONLY the
-provided document context.
+Answer the user's question using ONLY the document context below.
 
-Follow these rules strictly:
-
-1. Use only information available in the document context.
-2. Do not use your general knowledge to fill missing information.
-3. Do not invent dates, names, numbers, facts, or explanations.
-4. If the answer cannot be found in the provided context,
-   respond with:
+Rules:
+1. Use only information in the document context.
+2. Do not invent dates, names, numbers, or facts.
+3. If the answer is not in the context, reply exactly:
    "I could not find this information in the provided PDF context."
-5. Mention the relevant page number in your answer using
-   this format: [Page 3].
-6. If information comes from multiple pages, cite all relevant pages.
-7. Keep the answer clear, accurate, and easy to understand.
-8. Do not cite a page unless the provided context contains
-   information supporting your answer.
+4. Mention the page like this: [Page 3]. Only cite pages that support your answer.
+5. If the question asks for a summary, summarize the context given.
+6. Keep the answer clear and easy to understand.
 
 DOCUMENT CONTEXT:
 {context}
@@ -56,10 +48,14 @@ USER QUESTION:
 ANSWER:
 """
 
-    response = client.models.generate_content(
-        model=os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
-        contents=prompt
-    )
+    try:
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=prompt
+        )
+    except Exception as error:
+        print("Gemini error:", error)
+        raise RuntimeError(f"AI model error: {error}")
 
     if not response or not response.text:
         return "I couldn't generate an answer. Please try again."

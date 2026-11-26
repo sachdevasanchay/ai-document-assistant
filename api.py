@@ -14,7 +14,12 @@ from db_service import (
     save_document,
     get_documents,
     get_document,
-    test_connection
+    test_connection,
+    get_conversations,
+    save_conversation,
+    delete_document,
+    rename_conversation,
+    delete_conversation
 )
 
 
@@ -88,7 +93,10 @@ def documents_list():
         }
         for document in documents
     ]
-
+    
+@app.get("/api/conversations")
+def get_conversations_list(document_name: str):
+    return get_conversations(document_name=document_name)
 
 # Upload PDF document
 @app.post("/api/documents/upload")
@@ -224,6 +232,8 @@ async def chat_with_document(request: ChatRequest):
             }
             for chunk in relevant_chunks
         ]
+        
+        save_conversation(document_name=document_name, conversation_name=question, messages=answer)
 
         return {
             "status": "success",
