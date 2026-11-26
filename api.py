@@ -42,7 +42,8 @@ class ChatRequest(BaseModel):
 frontend_url = os.getenv("FRONTEND_URL", "")
 
 allowed_origins = [
-    "http://localhost:5173"
+    "http://localhost:5173",
+    "https://ai-document-assistant-jm90.onrender.com/"
 ]
 
 if frontend_url:
